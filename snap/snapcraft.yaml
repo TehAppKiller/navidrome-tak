@@ -60,7 +60,9 @@ layout:
 apps:
   navidrome:
     extensions: [gpu]
-    command-chain: [snap/command-chain/gpu-2604-wrapper]
+    command-chain: 
+      - snap/command-chain/gpu-2604-wrapper
+      - bin/ffmpeg-wrapper # load ffmpeg environment
     command: bin/run-navidrome.sh
     daemon: simple
     restart-condition: always
@@ -71,9 +73,6 @@ apps:
       - network-bind
       - removable-media
       - home # useless for now ; if snaps are allowed to read /home folder one day...
-    environment:
-      LD_LIBRARY_PATH: $SNAP/ffmpeg/usr/lib/:$SNAP/ffmpeg/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/:$SNAP/ffmpeg/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/pulseaudio/:$SNAP/ffmpeg/usr/lib/$CRAFT_ARCH_TRIPLET_BUILD_FOR/sdl2-classic/:$LD_LIBRARY_PATH
-      PATH: $SNAP/ffmpeg/usr/bin/:$PATH
       
   # Snap store "Launch" button Open webservice url in default browser
   navidrome-tak:
@@ -156,4 +155,23 @@ parts:
   local:
     plugin: dump
     source: snap/local
+    
+  scripts: # ffmpeg-wrapper used to load ffmpeg environment
+    plugin: nil
+    override-build: |
+    
+      mkdir -p "$CRAFT_PART_INSTALL/bin"
+
+      cat > "$CRAFT_PART_INSTALL/bin/ffmpeg-wrapper" <<'EOF'
+      #!/bin/sh -e
+
+      if snapctl is-connected ffmpeg && [ -x "$SNAP/ffmpeg/bin/ffmpeg-init" ]; then
+          exec "$SNAP/ffmpeg/bin/ffmpeg-init" "$@"
+      else
+          echo "FFmpeg snap connection is missing. Program may not work as intended."
+          exec "$@"
+      fi
+      EOF
+
+      chmod +rx "$CRAFT_PART_INSTALL/bin/ffmpeg-wrapper"
       
