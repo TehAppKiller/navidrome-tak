@@ -44,7 +44,7 @@ You can access the snap data in 2 ways:
 #### - Directly
 With default snapd installation:
 ```
-/var/snap/navidrome-tak/current/data/config/navidrome.toml
+/var/snap/navidrome-tak/current/config/navidrome.toml
 ```
 
 #### - Via shell
